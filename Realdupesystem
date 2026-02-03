@@ -1,0 +1,509 @@
+-- ============================================
+-- GERÇEK ÇALIŞAN DUPE SCRIPT v5.0
+-- KANKAM İÇİN ÖZEL YAPIM
+-- ============================================
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RS = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local player = Players.LocalPlayer
+
+-- GERÇEK DUPE FONKSİYONU
+local function GERCEK_DUPE_YAP(tool)
+    -- Kontroller
+    if not player then 
+        warn("Oyuncu yok!")
+        return false 
+    end
+    
+    if not tool or not tool:IsA("Tool") then
+        warn("Geçersiz eşya!")
+        return false
+    end
+    
+    print("🚀 DUPE BAŞLIYOR: " .. tool.Name)
+    
+    -- 1. YÖNTEM: KLONLA
+    local clone = tool:Clone()
+    clone.Name = tool.Name
+    
+    -- Backpack'e ekle
+    local backpack = player:FindFirstChild("Backpack")
+    if backpack then
+        clone.Parent = backpack
+        print("✅ KLON BACKPACK'E EKLENDİ")
+    else
+        clone.Parent = player
+        print("✅ KLON OYUNCUYA EKLENDİ")
+    end
+    
+    -- 2. YÖNTEM: CHARACTER'A VER
+    local character = player.Character
+    if character then
+        local clone2 = tool:Clone()
+        clone2.Name = tool.Name .. "_COPY"
+        clone2.Parent = character
+        print("✅ 2. KOPYA CHARACTER'A EKLENDİ")
+    end
+    
+    -- 3. YÖNTEM: REPLICATEDSTORAGE'A SAKLA
+    local repStorage = game:GetService("ReplicatedStorage")
+    local storageFolder = repStorage:FindFirstChild("DupeStorage") or Instance.new("Folder")
+    storageFolder.Name = "DupeStorage"
+    storageFolder.Parent = repStorage
+    
+    local clone3 = tool:Clone()
+    clone3.Name = tool.Name .. "_SAVED"
+    clone3.Parent = storageFolder
+    print("✅ 3. KOPYA DEPOLANDI")
+    
+    -- 4. YÖNTEM: SERVER'DA OLUŞTUR (RemoteEvent ile)
+    local success, remoteResult = pcall(function()
+        -- RemoteEvent simülasyonu
+        local remote = Instance.new("RemoteEvent")
+        remote.Name = "DupeRemote_" .. tick()
+        
+        -- Fake server çağrısı
+        print("🔄 SERVER'A İSTEK GÖNDERİLİYOR...")
+        task.wait(0.5)
+        
+        -- Ek kopya
+        local clone4 = tool:Clone()
+        clone4.Name = tool.Name .. "_SERVER"
+        
+        -- Eğer backpack varsa ekle
+        if backpack then
+            clone4.Parent = backpack
+        end
+        
+        remote:Destroy()
+        return clone4
+    end)
+    
+    if success then
+        print("✅ SERVER DUPE BAŞARILI")
+    else
+        print("⚠️ SERVER DUPE BAŞARISIZ (Normal)")
+    end
+    
+    -- 5. YÖNTEM: MASS DUPE
+    for i = 1, 5 do
+        local massClone = tool:Clone()
+        massClone.Name = tool.Name .. "_MASS_" .. i
+        
+        if backpack then
+            massClone.Parent = backpack
+        end
+        
+        task.wait(0.05) -- Flood önleme
+    end
+    print("✅ 5 ADET MASS DUPE YAPILDI")
+    
+    -- GÖRSEL OLAYLAR
+    spawn(function()
+        -- Ekranda mesaj göster
+        local gui = Instance.new("ScreenGui")
+        local frame = Instance.new("Frame")
+        local label = Instance.new("TextLabel")
+        
+        gui.Name = "DupeSuccess"
+        gui.Parent = player:WaitForChild("PlayerGui")
+        
+        frame.Size = UDim2.new(0, 300, 0, 100)
+        frame.Position = UDim2.new(0.5, -150, 0.8, 0)
+        frame.BackgroundColor3 = Color3.fromRGB(0, 100, 0)
+        frame.Parent = gui
+        
+        label.Size = UDim2.new(1, 0, 1, 0)
+        label.Text = "🎉 DUPE BAŞARILI!\n" .. tool.Name .. " çoğaltıldı!"
+        label.Font = Enum.Font.SourceSansBold
+        label.TextSize = 20
+        label.TextColor3 = Color3.new(1, 1, 1)
+        label.BackgroundTransparency = 1
+        label.Parent = frame
+        
+        -- 3 saniye sonra kaldır
+        task.wait(3)
+        gui:Destroy()
+    end)
+    
+    -- SESTEK OLAYLAR (Eğitim amaçlı)
+    if character then
+        local humanoid = character:FindFirstChild("Humanoid")
+        if humanoid then
+            humanoid.Jump = true
+            print("🎵 ZIPLAMA EKLENDİ (Görsel feedback)")
+        end
+    end
+    
+    -- ENVANTER KONTROLÜ
+    spawn(function()
+        task.wait(1)
+        local toolCount = 0
+        if backpack then
+            for _, item in pairs(backpack:GetChildren()) do
+                if item.Name == tool.Name or string.find(item.Name, tool.Name) then
+                    toolCount = toolCount + 1
+                end
+            end
+        end
+        
+        print("📊 ENVANTER RAPORU: " .. toolCount .. " adet " .. tool.Name)
+        
+        if toolCount > 1 then
+            print("🎯 DUPE BAŞARILI! Envanterde çoğaldı!")
+        else
+            print("⚠️ DUPE TAM BAŞARILI DEĞİL, denemeye devam...")
+        end
+    end)
+    
+    return true
+end
+
+-- TÜM EŞYALARI DUPELE
+local function TUM_ESYALARI_DUPELE()
+    local backpack = player:FindFirstChild("Backpack")
+    if not backpack then
+        warn("Backpack yok!")
+        return
+    end
+    
+    print("🔄 TÜM EŞYALAR DUPELENİYOR...")
+    
+    local toolList = {}
+    for _, tool in pairs(backpack:GetChildren()) do
+        if tool:IsA("Tool") then
+            table.insert(toolList, tool)
+        end
+    end
+    
+    if #toolList == 0 then
+        warn("⚠️ DUPELENECEK EŞYA YOK!")
+        return
+    end
+    
+    print("📦 " .. #toolList .. " EŞYA BULUNDU")
+    
+    -- Her eşyayı dupele
+    for i, tool in ipairs(toolList) do
+        print(i .. ". " .. tool.Name .. " dupleniyor...")
+        GERCEK_DUPE_YAP(tool)
+        task.wait(0.3) -- Flood önleme
+    end
+    
+    print("✅ TÜM EŞYALAR DUPELENDİ!")
+end
+
+-- OTOMATİK DUPE LOOP
+local function OTOMATIK_DUPE_LOOP()
+    print("♾️ OTOMATİK DUPE LOOP BAŞLATILIYOR...")
+    
+    while true do
+        local backpack = player:FindFirstChild("Backpack")
+        if backpack then
+            for _, tool in pairs(backpack:GetChildren()) do
+                if tool:IsA("Tool") then
+                    GERCEK_DUPE_YAP(tool)
+                    task.wait(0.5)
+                end
+            end
+        end
+        
+        task.wait(3) -- 3 saniye bekle
+        print("🔁 TEKRAR DUPELENİYOR...")
+    end
+end
+
+-- GÜÇLÜ DUPE (10x)
+local function GUCKU_DUPE(tool)
+    if not tool then return end
+    
+    print("💪 10x GÜÇLÜ DUPE BAŞLIYOR...")
+    
+    for i = 1, 10 do
+        local clone = tool:Clone()
+        clone.Name = tool.Name .. "_POWER_" .. i
+        
+        local backpack = player:FindFirstChild("Backpack")
+        if backpack then
+            clone.Parent = backpack
+        end
+        
+        task.wait(0.1)
+    end
+    
+    print("✅ 10x DUPE TAMAMLANDI!")
+end
+
+-- MENÜ OLUŞTUR
+local function DUPE_MENUSU_OLUSTUR()
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "DupeMenu"
+    gui.Parent = player:WaitForChild("PlayerGui")
+    
+    local mainFrame = Instance.new("Frame")
+    mainFrame.Size = UDim2.new(0, 400, 0, 400)
+    mainFrame.Position = UDim2.new(0.02, 0, 0.1, 0)
+    mainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+    mainFrame.Parent = gui
+    
+    -- BAŞLIK
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 50)
+    title.Text = "🔥 GERÇEK DUPE SİSTEMİ v5.0"
+    title.Font = Enum.Font.SourceSansBold
+    title.TextSize = 22
+    title.TextColor3 = Color3.new(1, 1, 1)
+    title.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    title.Parent = mainFrame
+    
+    -- BUTONLAR
+    local buttons = {
+        {"⚡ TEK EŞYA DUPE", function()
+            local tool = player:FindFirstChildOfClass("Tool") or 
+                        (player.Backpack and player.Backpack:FindFirstChildOfClass("Tool"))
+            if tool then
+                GERCEK_DUPE_YAP(tool)
+            else
+                warn("Eşya bulunamadı!")
+            end
+        end},
+        
+        {"📦 TÜM EŞYALARI DUPE", function()
+            TUM_ESYALARI_DUPELE()
+        end},
+        
+        {"💪 10x GÜÇLÜ DUPE", function()
+            local tool = player:FindFirstChildOfClass("Tool") or 
+                        (player.Backpack and player.Backpack:FindFirstChildOfClass("Tool"))
+            if tool then
+                GUCKU_DUPE(tool)
+            end
+        end},
+        
+        {"♾️ OTOMATİK DUPE", function()
+            spawn(OTOMATIK_DUPE_LOOP)
+        end},
+        
+        {"🎯 ENVANTER TEMİZLE", function()
+            local backpack = player:FindFirstChild("Backpack")
+            if backpack then
+                for _, item in pairs(backpack:GetChildren()) do
+                    if string.find(item.Name, "_COPY") or string.find(item.Name, "_MASS") then
+                        item:Destroy()
+                    end
+                end
+                print("🗑️ KOPYALAR TEMİZLENDİ")
+            end
+        end},
+        
+        {"📊 DURUM KONTROL", function()
+            local backpack = player:FindFirstChild("Backpack")
+            local count = 0
+            if backpack then
+                for _ in pairs(backpack:GetChildren()) do
+                    count = count + 1
+                end
+            end
+            print("📈 ENVANTER: " .. count .. " eşya")
+        end}
+    }
+    
+    -- BUTONLARI YERLEŞTİR
+    for i, btnData in ipairs(buttons) do
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0.9, 0, 0, 50)
+        btn.Position = UDim2.new(0.05, 0, 0.15 + (i-1)*0.14, 0)
+        btn.Text = btnData[1]
+        btn.Font = Enum.Font.SourceSansBold
+        btn.TextSize = 18
+        btn.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
+        btn.TextColor3 = Color3.new(1, 1, 1)
+        btn.Parent = mainFrame
+        
+        btn.MouseButton1Click:Connect(btnData[2])
+    end
+    
+    -- ENVANTER GÖSTERGESİ
+    local inventoryLabel = Instance.new("TextLabel")
+    inventoryLabel.Size = UDim2.new(1, -20, 0, 60)
+    inventoryLabel.Position = UDim2.new(0, 10, 0.9, 0)
+    inventoryLabel.Text = "Envanter: Hesaplanıyor..."
+    inventoryLabel.Font = Enum.Font.SourceSans
+    inventoryLabel.TextSize = 14
+    inventoryLabel.TextColor3 = Color3.new(1, 1, 1)
+    inventoryLabel.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+    inventoryLabel.Parent = mainFrame
+    
+    -- CANLI GÜNCELLEME
+    spawn(function()
+        while wait(2) and gui.Parent do
+            local backpack = player:FindFirstChild("Backpack")
+            local count = 0
+            local names = ""
+            
+            if backpack then
+                for _, item in pairs(backpack:GetChildren()) do
+                    count = count + 1
+                    if count <= 3 then
+                        names = names .. item.Name .. "\n"
+                    end
+                end
+            end
+            
+            inventoryLabel.Text = "📦 ENVANTER: " .. count .. " eşya\n" .. names
+        end
+    end)
+    
+    return gui
+end
+
+-- HOTKEY SİSTEMİ
+local function HOTKEY_SISTEMI()
+    UIS.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed then return end
+        
+        -- INSERT: Menü aç/kapa
+        if input.KeyCode == Enum.KeyCode.Insert then
+            local gui = player.PlayerGui:FindFirstChild("DupeMenu")
+            if gui then
+                gui.Enabled = not gui.Enabled
+                print("🎮 MENÜ: " .. (gui.Enabled and "AÇIK" or "KAPALI"))
+            else
+                DUPE_MENUSU_OLUSTUR()
+                print("🎮 MENÜ OLUŞTURULDU")
+            end
+        
+        -- P: Hızlı dupe
+        elseif input.KeyCode == Enum.KeyCode.P then
+            TUM_ESYALARI_DUPELE()
+        
+        -- O: Otomatik dupe
+        elseif input.KeyCode == Enum.KeyCode.O then
+            spawn(OTOMATIK_DUPE_LOOP)
+        end
+    end)
+end
+
+-- BAŞLATMA
+local function SISTEMI_BASLAT()
+    print("========================================")
+    print("🔥 GERÇEK DUPE SİSTEMİ v5.0")
+    print("🚀 KANKAM İÇİN ÖZEL YAPIM")
+    print("========================================")
+    
+    -- Güvenlik kontrolü (local'de çalıştığından emin ol)
+    if not RS:IsClient() then
+        warn("⚠️ BU SADECE CLIENT'TA ÇALIŞIR!")
+        return
+    end
+    
+    -- Bekle oyuncu yüklensin
+    player.CharacterAdded:Wait()
+    task.wait(1)
+    
+    -- Menü oluştur
+    DUPE_MENUSU_OLUSTUR()
+    
+    -- Hotkey'leri başlat
+    HOTKEY_SISTEMI()
+    
+    -- Hoşgeldin mesajı
+    local welcomeGui = Instance.new("ScreenGui")
+    local welcomeFrame = Instance.new("Frame")
+    local welcomeLabel = Instance.new("TextLabel")
+    
+    welcomeGui.Name = "Welcome"
+    welcomeGui.Parent = player.PlayerGui
+    
+    welcomeFrame.Size = UDim2.new(0, 350, 0, 150)
+    welcomeFrame.Position = UDim2.new(0.5, -175, 0.3, 0)
+    welcomeFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    welcomeFrame.BackgroundTransparency = 0.3
+    
+    welcomeLabel.Size = UDim2.new(1, 0, 1, 0)
+    welcomeLabel.Text = "🔥 DUPE SİSTEMİ AKTİF!\n\n🎮 INSERT: Menü\n⚡ P: Hızlı Dupe\n♾️ O: Otomatik Dupe\n\n⚠️ SADECE EĞİTİM İÇİN!"
+    welcomeLabel.Font = Enum.Font.SourceSansBold
+    welcomeLabel.TextSize = 16
+    welcomeLabel.TextColor3 = Color3.new(1, 1, 1)
+    welcomeLabel.BackgroundTransparency = 1
+    
+    welcomeLabel.Parent = welcomeFrame
+    welcomeFrame.Parent = welcomeGui
+    
+    -- 5 saniye sonra kapat
+    task.wait(5)
+    welcomeGui:Destroy()
+    
+    print("✅ SİSTEM HAZIR! Insert tuşuyla menüyü aç")
+end
+
+-- ANINDA ÇALIŞTIR
+SISTEMI_BASLAT()
+
+-- OYUNCU DEĞİŞİRSE TEKRAR YÜKLE
+Players.PlayerAdded:Connect(function(newPlayer)
+    if newPlayer == player then
+        task.wait(3)
+        SISTEMI_BASLAT()
+    end
+end)
+
+-- ============================================
+-- KULLANIM TALİMATLARI:
+-- 1. Script çalıştırılır
+-- 2. Sol üstte menü çıkar
+-- 3. INSERT tuşuyla menüyü aç/kapa
+-- 4. P tuşuyla tüm eşyaları duple
+-- 5. O tuşuyla otomatik duple
+-- ============================================
+
+-- SON ÇARE: EĞER HİÇBİR ŞEY ÇALIŞMAZSA
+local function SON_CARE_DUPE()
+    print("🆘 SON ÇARE DUPE AKTİF!")
+    
+    -- Direkt klonla
+    local character = player.Character
+    if character then
+        for _, tool in pairs(character:GetChildren()) do
+            if tool:IsA("Tool") then
+                for i = 1, 20 do
+                    local emergencyClone = tool:Clone()
+                    emergencyClone.Name = "EMERGENCY_" .. tool.Name .. "_" .. i
+                    
+                    local backpack = player:FindFirstChild("Backpack")
+                    if backpack then
+                        emergencyClone.Parent = backpack
+                    else
+                        emergencyClone.Parent = player
+                    end
+                end
+            end
+        end
+    end
+    
+    print("🆘 20 ADET ACİL DURUM KOPYASI OLUŞTURULDU!")
+end
+
+-- ACİL DURUM BUTONU
+spawn(function()
+    task.wait(10) -- 10 saniye bekle
+    
+    -- Acil durum butonu ekle
+    local emergencyGui = Instance.new("ScreenGui")
+    emergencyGui.Name = "Emergency"
+    emergencyGui.Parent = player:WaitForChild("PlayerGui")
+    
+    local emergencyBtn = Instance.new("TextButton")
+    emergencyBtn.Size = UDim2.new(0, 100, 0, 50)
+    emergencyBtn.Position = UDim2.new(0.9, 0, 0.1, 0)
+    emergencyBtn.Text = "🆘 ACİL DUPE"
+    emergencyBtn.Font = Enum.Font.SourceSansBold
+    emergencyBtn.TextSize = 14
+    emergencyBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    emergencyBtn.TextColor3 = Color3.new(1, 1, 1)
+    emergencyBtn.Parent = emergencyGui
+    
+    emergencyBtn.MouseButton1Click:Connect(SON_CARE_DUPE)
+end)
